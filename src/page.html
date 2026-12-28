@@ -82,6 +82,7 @@ input.code{font-size:36px;letter-spacing:.2em;text-align:center}
 .log li{border-bottom:1px solid var(--line);padding:8px 0;font-size:17px}.log b{display:block}
 .steps{counter-reset:s;display:grid;gap:14px}.steps li{counter-increment:s;padding-left:52px;position:relative}.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--ball);border:2px solid var(--ink);font-weight:700;font-size:21px;display:grid;place-items:center;line-height:1}
 .steps b{font-size:20px;display:block}
+.about{display:grid;gap:8px}.tips{background:var(--tint);border-radius:16px;padding:16px 14px;gap:12px}
 /* 結果 */
 .verdict{background:var(--gold);text-align:center;padding:calc(20px + env(safe-area-inset-top)) 16px 18px;box-shadow:0 0 0 100vmax var(--gold);clip-path:inset(0 -100vmax)}
 .verdict.caught{background:var(--court);color:#fff;box-shadow:0 0 0 100vmax var(--court)}
@@ -261,12 +262,12 @@ const V = {
     ${ONLINE ? `<button class="main" data-a="page" data-v="create">ルームを作る</button><button data-a="page" data-v="join">ルームに参加</button><button data-a="solo">ひとりで練習</button>`
       : `<button class="main" data-a="solo">ひとりで練習</button><p class="hint">これはお試し版です。みんなで遊ぶ「ルームを作る」「ルームに参加」は、GitHubで公開すると出てきます。</p>`}
     <button data-a="page" data-v="how">遊び方とカード一覧</button>
-    <p class="hint c">4〜10人・1回 10分前後</p><a class="btn" style="border-color:transparent;font-size:17px;font-weight:500;text-decoration:underline" href="${PORTAL}">← TomTom TOWNS</a></main>`,
+    <p class="hint c">4〜10人・1回 10分前後</p>${ABOUT}<a class="btn" style="border-color:transparent;font-size:17px;font-weight:500;text-decoration:underline" href="${PORTAL}">← TomTom TOWNS</a></main>`,
   create: () => form('ルームを作る', '', 'create'),
   join: () => form('ルームに参加', `<label>ルームコード（6桁）<input class="code" id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" value="${invited}"></label>`, 'join'),
   seat: () => `<header class="bar"><h1>いま試合中です</h1></header><main class="body"><p>途中で画面を閉じてしまった方は、自分の名前を押すと元の席に戻れます。</p><div class="names">${askJoin.s.players.filter((p) => !p.bot).map((p) => `<button data-a="seat" data-v="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>
     <button data-a="late">初めて参加する（次の回から）</button><button class="quiet" data-a="page" data-v="home">もどる</button></main>`,
-  how: () => `<header class="bar"><h1>遊び方</h1></header><main class="body">${HOW}<button class="main" data-a="page" data-v="home">もどる</button></main>`,
+  how: () => `<header class="bar"><h1>遊び方とカード一覧</h1></header><main class="body">${HOW}<button class="main" data-a="page" data-v="home">もどる</button></main>`,
   lobby() {
     const url = location.origin + location.pathname + '?room=' + code, n = S.players.length, solo = D === Solo;
     return `<header class="bar"><h1>参加する人を待っています</h1></header><main class="body">
@@ -274,7 +275,7 @@ const V = {
       <div class="two"><a class="btn" href="https://line.me/R/share?text=${encodeURIComponent('「消えた優勝カップ」で遊びましょう！\nルームコード：' + code + '\n' + url)}" target="_blank" rel="noopener">LINEで送る</a><button data-a="copy" data-v="${esc(url)}">URLをコピー</button></div>
       <h2>参加者 ${n}人</h2><ul class="people">${S.players.map((p) => `<li><span>${p.bot ? '🤖 ' : ''}${esc(p.name)}${p.id === me ? '（自分）' : ''}</span>${S.host === me && p.id !== me ? `<button data-a="kick" data-v="${esc(p.id)}" aria-label="${esc(p.name)}さんを外す">×</button>` : ''}</li>`).join('')}</ul>
       ${S.host === me ? `<button class="go" data-a="start" ${n < MIN ? 'disabled' : ''}>${n < MIN ? 'あと' + (MIN - n) + '人で始められます' : 'この' + n + '人で始める'}</button><button data-a="addbot" ${n >= MAX ? 'disabled' : ''}>コンピューターを1人足す</button>` : `<p class="box">${esc(nm(S, S.host))}が「始める」を押すまで、お待ちください。</p>`}
-      <button data-a="rules">遊び方とカード一覧</button><button class="quiet" data-a="quit">ルームから抜ける</button></main>`;
+      <button data-a="rules">遊び方とカード一覧</button><button class="quiet" data-a="quit">ルームから抜ける</button>${ABOUT}</main>`;
   },
   play() {
     const w = waiting(S), t = turnId(S), h = S.hands[me], mine = w.includes(me), sub = P(S, me).sub, last = S.log[S.log.length - 1];
@@ -300,7 +301,9 @@ const V = {
   },
 };
 const form = (t, x, a) => `<header class="bar"><h1>${t}</h1></header><main class="body"><form data-f="${a}">${x}<label>ニックネーム（8文字まで）<input id="name" maxlength="8" autocomplete="nickname" placeholder="例：たろう" value="${esc(ls.get('trophy_name') || '')}"></label><button class="main">${t}</button></form><button class="quiet" data-a="page" data-v="home">もどる</button></main>`;
-const HOW = `<ol class="steps"><li><b>優勝カップの持ち主が犯人</b>手札は1人4枚。その中に「優勝カップ」を持っている人が、いまの犯人です。</li><li><b>1枚ずつ、順番に出す</b>自分の番が来たら、カードを1枚出します。カードごとに、ちがうことが起こります。</li><li><b>犯人は入れかわる</b>交換や球出しで優勝カップが動くと、もらった人が新しい犯人になります。</li><li><b>つかまえるか、逃げ切るか</b>「審判」か「線審」で犯人を当てれば、つかまえた人の勝ち。犯人が優勝カップを最後の1枚として出せば、持ち逃げ成功です。</li></ol>
+const ABOUT = `<section class="about"><h2>どんなゲーム？</h2><p>優勝カップが消えました。犯人は、手札に「優勝カップ」をかくし持っている人です。順番にカードを1枚ずつ出して、犯人をさがします。カードの交換で、犯人は途中で入れかわります。</p><p>犯人をつかまえるか、犯人が最後の1枚で優勝カップを出して逃げ切れば、決着です。</p></section>
+  <section class="about tips"><h2>勝つためのポイント</h2><ol class="steps"><li><b>知らんぷりは残す</b>優勝カップと一緒に持っていれば、「審判」をごまかせます。</li><li><b>審判は急がない</b>「偵察」や「ビデオ判定」で、犯人の見当をつけてから使いましょう。</li><li><b>残り1枚の人を疑う</b>優勝カップは最後の1枚になるまで出せません。その1枚があやしい！</li></ol></section>`;
+const HOW = `${ABOUT}<h2>遊び方</h2><ol class="steps"><li><b>優勝カップの持ち主が犯人</b>手札は1人4枚。その中に「優勝カップ」を持っている人が、いまの犯人です。</li><li><b>1枚ずつ、順番に出す</b>自分の番が来たら、カードを1枚出します。カードごとに、ちがうことが起こります。</li><li><b>犯人は入れかわる</b>交換や球出しで優勝カップが動くと、もらった人が新しい犯人になります。</li><li><b>つかまえるか、逃げ切るか</b>「審判」か「線審」で犯人を当てれば、つかまえた人の勝ち。犯人が優勝カップを最後の1枚として出せば、持ち逃げ成功です。</li></ol>
   <div class="box"><b>得点</b><br>犯人をつかまえた人：3点<br>つかまえた回の、犯人と相方以外の人：1点<br>逃げ切った犯人：3点　その相方：2点</div>
   <p>「あやしい！」「持ってないよ！」と、おしゃべりしながら遊ぶのがおすすめです。うそをついても構いません。</p>
   <h2>カード一覧</h2><ul class="dict">${Object.keys(CARDS).map((c) => `<li>${art(c)}<div><b>${CARDS[c].n}</b><p>${CARDS[c].d}</p></div></li>`).join('')}</ul>`;
@@ -325,7 +328,7 @@ const O = {
   },
   pick: (x) => `<div class="pop" role="dialog">${art(x.c, 'art')}<h2 class="c">「${CARDS[x.c].n}」をわたしますか？</h2><button class="go" data-a="pickgo">わたす</button><button data-a="close">選びなおす</button></div>`,
   log: () => `<div class="pop" role="dialog"><h2>これまでの記録</h2><ul class="log">${[...S.log.map((e) => ({...e, pub:1})), ...(S.notes[me] || [])].sort((a, b) => b.n - a.n).map((e) => e.pub ? `<li><b>${esc(nm(S, e.by))}「${CARDS[e.card].n}」</b>${e.ask ? esc(e.ask) + '<br>' : ''}${esc(e.text)}</li>` : `<li class="box"><b>自分だけのメモ：${esc(e.title)}</b>${esc(e.text)}${e.title.startsWith('ビデオ') ? '' : '<br>' + e.cards.map((c) => CARDS[c].n).join('、')}</li>`).join('')}</ul><button class="main" data-a="close">閉じる</button></div>`,
-  rules: () => `<div class="pop" role="dialog"><h2>遊び方</h2>${HOW}<button class="main" data-a="close">閉じる</button></div>`,
+  rules: () => `<div class="pop" role="dialog">${HOW}<button class="main" data-a="close">閉じる</button></div>`,
   menu: () => `<div class="pop" role="dialog"><h2>メニュー</h2>${D === Net ? `<p>ルームコード <b>${code}</b></p>` : ''}<button data-a="rules">遊び方とカード一覧</button><button data-a="sound">音：${sound ? 'オン' : 'オフ'}</button>
     ${S.host === me && D === Net ? '<button data-a="ask" data-v="lobby">この回をやめて待機画面へ</button>' : ''}<button data-a="ask" data-v="quit">${D === Net ? '途中で抜ける' : '練習をやめる'}</button><button class="main" data-a="close">ゲームにもどる</button></div>`,
   ask: (x) => `<div class="pop" role="dialog"><h2>${esc(x.t)}</h2><p>${esc(x.d)}</p><button class="go" data-a="${x.a}" data-v="${esc(x.v || '')}">はい</button><button data-a="close">いいえ</button></div>`,
