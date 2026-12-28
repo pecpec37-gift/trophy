@@ -1,0 +1,2 @@
+const F=require('./srv/node_modules/firebase-server');new F(5055,'127.0.0.1',{});console.log('db');
+const h=require('http'),fs=require('fs');h.createServer((q,r)=>{r.setHeader('content-type','text/html; charset=utf-8');r.end(fs.readFileSync(__dirname+'/../index.html','utf8').replace('https://tommy-go-12d96-default-rtdb.firebaseio.com','http://127.0.0.1:5055?ns=tommy').replace("firebase.initializeApp(FB);","firebase.initializeApp(FB);firebase.database().useEmulator('127.0.0.1',5055);"))}).listen(5056);
